@@ -1,0 +1,1735 @@
+{
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "info": {
+    "description": "Run folders in order against the local demo database. Each complete run uses a fresh fictional doctor and patient and leaves intentionally created records.",
+    "name": "YouCare / MediFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Authentication and staff",
+      "item": [
+        {
+          "name": "Seed demo accounts",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/seed",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = Date.now();",
+                  "pm.collectionVariables.set(\"newEmail\", \"fictional-audit-\" + now + \"@example.test\");",
+                  "pm.collectionVariables.set(\"appointmentSlot\", new Date(now + 86400000).toISOString());",
+                  "pm.collectionVariables.set(\"rescheduleSlot\", new Date(now + 172800000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.seeded === true)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"admin@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"adminToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login reception",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"reception@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"receptionToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login doctor",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"doctor@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"doctorToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cardio",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"cardio@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"cardioToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login lab",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"lab@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"labToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login billing",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"billing@mediflow.com\",\"password\":\"123456\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"billingToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.role === \"admin\" && !(\"passwordHash\" in data))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing token denied",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/staff",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reception denied staff directory",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/staff",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register fictional audit doctor",
+          "request": {
+            "body": {
+              "raw": "{\"fullName\":\"Fictional API Doctor\",\"email\":\"{{newEmail}}\",\"password\":\"Demo-Password-01\",\"role\":\"doctor\",\"department\":\"General OPD\",\"roomNumber\":\"Room 10\",\"consultationFee\":2000}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/staff/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.role === \"doctor\" && !(\"passwordHash\" in data))).to.eql(true));pm.collectionVariables.set(\"staffId\", data.id);pm.collectionVariables.set(\"doctorId\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate staff email rejected",
+          "request": {
+            "body": {
+              "raw": "{\"fullName\":\"Fictional Duplicate\",\"email\":\"{{newEmail}}\",\"password\":\"Demo-Password-01\",\"role\":\"receptionist\",\"department\":\"Front Desk\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/staff/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit audit doctor",
+          "request": {
+            "body": {
+              "raw": "{\"roomNumber\":\"Room 11\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/staff/{{staffId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.roomNumber === \"Room 11\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Staff directory",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/staff",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"staffId\")) && data.every(row => !(\"passwordHash\" in row)))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login auditDoctor",
+          "request": {
+            "body": {
+              "raw": "{\"email\":\"{{newEmail}}\",\"password\":\"Demo-Password-01\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.access_token && !(\"passwordHash\" in data.user) && !(\"passwordSalt\" in data.user))).to.eql(true));pm.collectionVariables.set(\"auditDoctorToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor directory contains audit doctor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"doctorId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update own duty status",
+          "request": {
+            "body": {
+              "raw": "{\"dutyStatus\":\"on_duty\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/duty",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.dutyStatus === \"on_duty\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Reception and appointments",
+      "item": [
+        {
+          "name": "Register and check in fictional walk-in",
+          "request": {
+            "body": {
+              "raw": "{\"fullName\":\"Fictional Patient\",\"age\":27,\"gender\":\"female\",\"phone\":\"03000000001\",\"doctorId\":\"{{doctorId}}\",\"priority\":\"walk_in\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/visits/checkin",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"waiting_opd\" && data.invoice.paymentStatus === \"unpaid\")).to.eql(true));pm.collectionVariables.set(\"walkinId\", data.id);pm.collectionVariables.set(\"patientId\", data.patient.id);pm.collectionVariables.set(\"mrn\", data.patient.mrnNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by MRN",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/search?query={{mrn}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"patientId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book appointment",
+          "request": {
+            "body": {
+              "raw": "{\"patientId\":\"{{patientId}}\",\"doctorId\":\"{{doctorId}}\",\"priority\":\"appointment\",\"appointmentSlot\":\"{{appointmentSlot}}\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/visits/checkin",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"scheduled\" && data.checkedInAt === null)).to.eql(true));pm.collectionVariables.set(\"visitId\", data.id);pm.collectionVariables.set(\"trackingToken\", data.trackingToken);pm.collectionVariables.set(\"unpaidTrackingToken\", data.trackingToken);pm.collectionVariables.set(\"appointmentInvoice\", data.invoice.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List scheduled appointment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/visits/appointments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"visitId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule preserving invoice",
+          "request": {
+            "body": {
+              "raw": "{\"appointmentSlot\":\"{{rescheduleSlot}}\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{visitId}}/reschedule",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.invoice.id === pm.collectionVariables.get(\"appointmentInvoice\"))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book separate cancellation appointment",
+          "request": {
+            "body": {
+              "raw": "{\"patientId\":\"{{patientId}}\",\"doctorId\":\"{{doctorId}}\",\"priority\":\"appointment\",\"appointmentSlot\":\"{{appointmentSlot}}\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/visits/checkin",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"cancelId\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel separate appointment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{cancelId}}/cancel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"cancelled\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm arrival",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{visitId}}/activate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"waiting_opd\" && data.checkedInAt)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject repeated arrival",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{visitId}}/activate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor queue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/visits/queue",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.every(row => row.doctor.id === pm.collectionVariables.get(\"doctorId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Diagnostics and discharge",
+      "item": [
+        {
+          "name": "Call next arrived appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/call-next",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.id === pm.collectionVariables.get(\"visitId\") && data.currentStage === \"in_consultation\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read diagnostic catalog",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/diagnostics/catalog",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.length === 4 && data.some(row => row.id === \"cbc\" && row.price === 1200))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order pathology during consultation",
+          "request": {
+            "body": {
+              "raw": "{\"testIds\":[\"cbc\"],\"clinicalNotes\":\"Fictional request.\",\"prescription\":\"\"}",
+              "mode": "raw"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/diagnostics/order/{{visitId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"waiting_diagnostics\" && data.invoice.items.length === 2)).to.eql(true));pm.collectionVariables.set(\"orderId\", data.diagnosticOrders[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lab worklist",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/diagnostics/worklist",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"orderId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Collect sample",
+          "request": {
+            "body": {
+              "raw": "{\"status\":\"sample_collected\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/diagnostics/{{orderId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.status === \"sample_collected\" && data.sampleCollectedAt)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete pathology result",
+          "request": {
+            "body": {
+              "raw": "{\"status\":\"completed\",\"reportText\":\"Fictional result\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/diagnostics/{{orderId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.status === \"completed\" && data.reportText)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private tracker while unpaid",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/track/{{trackingToken}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"results_ready\" && !(\"clinicalNotes\" in data))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lock unpaid report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/track/{{unpaidTrackingToken}}/reports",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recall after final result",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{visitId}}/call",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"in_consultation\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete final consultation",
+          "request": {
+            "body": {
+              "raw": "{\"clinicalNotes\":\"Fictional follow-up.\",\"prescription\":\"\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{visitId}}/discharge",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"pending_billing\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pending billing list",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/billing/pending",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{billingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.some(row => row.id === pm.collectionVariables.get(\"visitId\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay with discount and discharge",
+          "request": {
+            "body": {
+              "raw": "{\"discount\":125.5,\"paymentMethod\":\"cash\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/billing/{{visitId}}/pay",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{billingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"discharged\" && Number(data.invoice.totalAmount) === 3074.5)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate payment",
+          "request": {
+            "body": {
+              "raw": "{\"discount\":0,\"paymentMethod\":\"cash\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/billing/{{visitId}}/pay",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{billingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Receipt",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/billing/{{visitId}}/receipt",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{billingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.invoice.paymentStatus === \"paid\" && data.invoice.paidAt)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlock paid report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/track/{{trackingToken}}/reports",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.length === 1 && data[0].reportText)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reception history excludes private notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/{{mrn}}/history",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.length === 1 && data[0].visits.every(row => !(\"clinicalNotes\" in row) && !(\"prescription\" in row)))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Walk-in without diagnostics",
+      "item": [
+        {
+          "name": "Call walk-in",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{walkinId}}/call",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"in_consultation\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete walk-in consultation",
+          "request": {
+            "body": {
+              "raw": "{\"clinicalNotes\":\"Fictional follow-up.\",\"prescription\":\"\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/visits/{{walkinId}}/discharge",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"pending_billing\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay consultation-only invoice",
+          "request": {
+            "body": {
+              "raw": "{\"discount\":0,\"paymentMethod\":\"online\"}",
+              "mode": "raw"
+            },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/billing/{{walkinId}}/pay",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{billingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.currentStage === \"discharged\" && data.invoice.items.length === 1)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Forecasts, public display and logout",
+      "item": [
+        {
+          "name": "Waiting prediction for completed visit",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/predictions/waiting-time/{{visitId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.predictionMethod === \"not_waiting\" && data.predictedWaitingMinutes === null)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demand forecasts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/predictions/demand",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(data.filter(row => row.department === \"Overall\").length === 7)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean(Array.isArray(data.departmentWiseFlow))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public display excludes private fields",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/display",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response content\", () => pm.expect(Boolean([...data.nowServing,...data.upNext].every(row => Object.keys(row).every(key => [\"tokenNumber\",\"roomNumber\",\"department\"].includes(key))))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout audit doctor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoked session denied",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/staff",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditDoctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

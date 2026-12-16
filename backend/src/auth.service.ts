@@ -1,17 +1,9 @@
-import { Injectable, ForbiddenException, UnauthorizedException } from '@nestjs/common';
+﻿import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
+import type { RegisterStaffDto, UpdateStaffDto } from './dto/staff.dto.js';
 import { User } from './entities/hospital.entities.js';
-
-const demoAccounts = [
-  ['admin', 'Selena Vance', 'admin', 'Hospital Director'],
-  ['doctor', 'Dr. Leslie Alexander', 'doctor', 'General OPD', 'Room 3', '2000'],
-  ['cardio', 'Dr. Savannah Nguyen', 'doctor', 'Cardiology', 'Room 5', '3000'],
-  ['reception', 'Darlene Robertson', 'receptionist', 'Front Desk'],
-  ['lab', 'Tech. Cameron Williamson', 'lab_tech', 'Diagnostics'],
-  ['billing', 'Bilal Cashier', 'billing_clerk', 'Billing'],
-];
 
 @Injectable()
 export class AuthService {
@@ -19,17 +11,48 @@ export class AuthService {
 
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
-  async seed() {
-    if (process.env.NODE_ENV !== 'development') throw new ForbiddenException();
-    const accounts = demoAccounts.map(([name, fullName, role, department, roomNumber, consultationFee]) => {
-      const passwordSalt = randomBytes(16).toString('hex');
-      return {
-        email: name + '@mediflow.com', fullName, role, department, roomNumber, consultationFee,
-        passwordSalt, passwordHash: scryptSync('123456', passwordSalt, 64).toString('hex'),
-      };
+  token(header?: string) {
+    return /^Bearer ([a-f0-9]{64})$/i.exec(header ?? '')?.[1] ?? '';
+  }
+
+  listStaff() {
+    return this.users.find({ order: { fullName: 'ASC' } });
+  }
+
+  async registerStaff(dto: RegisterStaffDto) {
+    const { password, consultationFee, ...fields } = dto;
+    const user = this.users.create({
+      ...fields,
+      email: fields.email.toLowerCase(),
+      consultationFee: consultationFee?.toFixed(2),
+      ...this.passwordCredentials(password),
     });
-    await this.users.createQueryBuilder().insert().values(accounts).orIgnore().execute();
-    return { seeded: true };
+    try {
+      await this.users.save(user);
+    } catch (error) {
+      if (error instanceof QueryFailedError && (error.driverError as { code?: string }).code === '23505') {
+        throw new ConflictException('Email already registered');
+      }
+      throw error;
+    }
+    return this.users.findOneByOrFail({ id: user.id });
+  }
+
+  async updateStaff(id: string, dto: UpdateStaffDto) {
+    const { consultationFee, ...fields } = dto;
+    const changes = consultationFee === undefined ? fields : { ...fields, consultationFee: consultationFee.toFixed(2) };
+    if (Object.keys(changes).length) {
+      const result = await this.users.update(id, changes);
+      if (!result.affected) throw new NotFoundException('Staff member not found');
+    }
+    const updated = await this.users.findOneBy({ id });
+    if (!updated) throw new NotFoundException('Staff member not found');
+    return updated;
+  }
+
+  private passwordCredentials(password: string) {
+    const passwordSalt = randomBytes(16).toString('hex');
+    return { passwordSalt, passwordHash: scryptSync(password, passwordSalt, 64).toString('hex') };
   }
 
   async login(email: string, password: string) {
